@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpiceDesk Grand — Hotel Menu, Queue & Admin Portal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- AUTH / SIGN-IN GATE -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-wrapper">
+      <div class="auth-brand">
+        <div class="auth-logo" id="authLogo">SG</div>
+        <h1 id="authHotelName">SpiceDesk Grand</h1>
+        <p id="authTagline">Authentic South Indian Dining, Stays &amp; Token Ordering</p>
+        <div class="auth-highlights">
+          <span>✔ Visual Menu Card &amp; Pricing</span>
+          <span>✔ Instant Queue Token Ordering</span>
+          <span>✔ Hostel &amp; Hotel Facilities Info</span>
+          <span>✔ Secure Admin Management Portal</span>
+        </div>
+      </div>
+
+      <div class="auth-card">
+        <div class="role-switcher">
+          <button class="role-btn active" id="roleCustomerBtn">Customer Portal</button>
+          <button class="role-btn" id="roleAdminBtn">Admin Portal</button>
+        </div>
+
+        <!-- Customer Sign In / Create Account -->
+        <div id="customerAuthPanel">
+          <div class="auth-tabs">
+            <button class="auth-tab active" data-target="custLoginForm">Sign In</button>
+            <button class="auth-tab" data-target="custSignupForm">Create Account</button>
+          </div>
+
+          <form id="custLoginForm" class="auth-form active">
+            <h2>Customer Sign In</h2>
+            <p class="form-sub">Browse menu items, facilities &amp; place token orders.</p>
+            <div class="form-group">
+              <label for="custLoginUser">Email or Phone</label>
+              <input type="text" id="custLoginUser" placeholder="Enter your email or phone" required />
+            </div>
+            <div class="form-group">
+              <label for="custLoginPass">Password</label>
+              <input type="password" id="custLoginPass" placeholder="Enter your password" required />
+            </div>
+            <button type="submit" class="btn-primary full-width">Sign In as Customer</button>
+            <button type="button" id="guestContinueBtn" class="btn-secondary full-width">Continue as Guest (View Menu)</button>
+          </form>
+
+          <form id="custSignupForm" class="auth-form">
+            <h2>Create Customer Account</h2>
+            <p class="form-sub">Register once for faster token orders &amp; order history.</p>
+            <div class="form-group">
+              <label for="custSignName">Full Name</label>
+              <input type="text" id="custSignName" placeholder="e.g., Kiran Kumar" required />
+            </div>
+            <div class="form-group">
+              <label for="custSignUser">Email or Phone</label>
+              <input type="text" id="custSignUser" placeholder="e.g., kiran@example.com" required />
+            </div>
+            <div class="form-group">
+              <label for="custSignPass">Password (min 6 chars)</label>
+              <input type="password" id="custSignPass" minlength="6" placeholder="Create a password" required />
+            </div>
+            <button type="submit" class="btn-primary full-width">Create Customer Account</button>
+          </form>
+        </div>
+
+        <!-- Admin Sign In / Separate Create Account (No hardcoded credentials shown!) -->
+        <div id="adminAuthPanel" class="hidden">
+          <div class="auth-tabs" id="adminAuthTabs">
+            <button class="auth-tab active" data-target="adminLoginForm">Admin Sign In</button>
+            <button class="auth-tab" data-target="adminSignupForm" id="adminSignupTabBtn">Create Admin Account</button>
+          </div>
+
+          <form id="adminLoginForm" class="auth-form active">
+            <h2>Admin Secure Login</h2>
+            <p class="form-sub">Authorized staff only. View token orders, bills &amp; manage menu.</p>
+            <div class="form-group">
+              <label for="adminLoginUser">Admin Username / Email</label>
+              <input type="text" id="adminLoginUser" placeholder="Enter admin username or email" autocomplete="username" required />
+            </div>
+            <div class="form-group">
+              <label for="adminLoginPass">Password</label>
+              <input type="password" id="adminLoginPass" placeholder="Enter admin password" autocomplete="current-password" required />
+            </div>
+            <button type="submit" class="btn-primary full-width">Login to Admin Dashboard</button>
+          </form>
+
+          <form id="adminSignupForm" class="auth-form">
+            <h2>Create Admin Account</h2>
+            <p class="form-sub" id="adminSetupNote">Set up a secure admin account for this hotel portal. Credentials are stored as a SHA-256 hash.</p>
+            <div class="form-group">
+              <label for="adminSignName">Admin Full Name</label>
+              <input type="text" id="adminSignName" placeholder="Hotel Manager Name" required />
+            </div>
+            <div class="form-group">
+              <label for="adminSignUser">Admin Username / Email</label>
+              <input type="text" id="adminSignUser" placeholder="Choose a unique username or email" required />
+            </div>
+            <div class="form-group">
+              <label for="adminSignPass">Strong Password (min 6 chars)</label>
+              <input type="password" id="adminSignPass" minlength="6" placeholder="Create a strong password" required />
+            </div>
+            <div class="form-group">
+              <label for="adminSignConfirm">Confirm Password</label>
+              <input type="password" id="adminSignConfirm" minlength="6" placeholder="Re-enter password" required />
+            </div>
+            <div class="form-group" id="adminCurrentKeyWrap" style="display:none;">
+              <label for="adminExistingKey">Existing Admin Password (to add another admin)</label>
+              <input type="password" id="adminExistingKey" placeholder="Verify current admin password" />
+            </div>
+            <button type="submit" class="btn-primary full-width">Create Secure Admin Account</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOMER APP -->
+  <div id="customerApp" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="brand-box">
+        <div class="brand-logo custLogo">SG</div>
+        <div class="brand-text">
+          <h1 class="custHotelName">SpiceDesk Grand</h1>
+          <span class="custTagline">Customer Menu Portal</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-cust-tab="custMenu">
+          <span>🍛</span><span>Menu Card &amp; Order</span>
+        </button>
+        <button class="nav-item" data-cust-tab="custFacilities">
+          <span>🏨</span><span>Hostel &amp; Hotel Facilities</span>
+        </button>
+        <button class="nav-item" data-cust-tab="custMyTokens">
+          <span>🎫</span><span>My Tokens</span>
+          <span class="nav-badge" id="custTokenCount">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-pill" id="custUserLabel">Guest</div>
+        <button id="custLogoutBtn" class="btn-secondary small full-width">Sign Out / Switch Portal</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="page-heading">
+          <h2 id="custPageTitle">Menu Card</h2>
+          <p id="custPageSub">Browse dishes with images &amp; prices, then place your order to get a token</p>
+        </div>
+        <button class="btn-primary small" id="mobileCartJump">
+          Cart (<span id="topCartCount">0</span>) • ₹<span id="topCartTotal">0</span>
+        </button>
+      </header>
+
+      <main class="content">
+        <!-- Customer Menu -->
+        <section id="custMenu" class="cust-panel active">
+          <div class="pos-layout">
+            <div>
+              <div class="toolbar">
+                <div class="search-box">
+                  <span>🔍</span>
+                  <input type="text" id="custSearchInput" placeholder="Search dishes (Dosa, Biryani, Coffee...)" />
+                </div>
+                <div class="category-chips" id="custCategoryChips"></div>
+              </div>
+              <div id="custMenuGrid" class="menu-grid"></div>
+            </div>
+
+            <aside class="order-panel" id="custOrderPanel">
+              <div class="order-header">
+                <div>
+                  <span class="token-pill">New Order</span>
+                  <h3>Your Basket</h3>
+                </div>
+                <button id="custClearCartBtn" class="icon-btn">Clear</button>
+              </div>
+              <div class="customer-fields">
+                <input type="text" id="custOrderName" placeholder="Your Name" />
+                <input type="text" id="custTableNo" placeholder="Room / Table / Parcel" />
+              </div>
+              <div id="custCartItems" class="cart-list"></div>
+              <div class="bill-breakdown">
+                <div class="bill-row"><span>Subtotal</span><span id="custSubtotal">₹0.00</span></div>
+                <div class="bill-row"><span id="custGstLabel">GST (5%)</span><span id="custGst">₹0.00</span></div>
+                <div class="bill-row grand-total"><span>Total Payable</span><span id="custTotal">₹0.00</span></div>
+              </div>
+              <button id="placeOrderBtn" class="btn-primary full-width">Place Order &amp; Get Token</button>
+            </aside>
+          </div>
+        </section>
+
+        <!-- Customer Facilities -->
+        <section id="custFacilities" class="cust-panel">
+          <div class="panel-card">
+            <h3 class="card-title">Hostel &amp; Hotel Facilities</h3>
+            <p class="muted-text" style="margin-bottom:1.1rem;">Comfort, hygiene, and convenience included for our residents and guests.</p>
+            <div id="custFacilitiesGrid" class="facilities-grid"></div>
+          </div>
+        </section>
+
+        <!-- Customer My Tokens -->
+        <section id="custMyTokens" class="cust-panel">
+          <div class="panel-card">
+            <h3 class="card-title">Your Placed Tokens (Current Session)</h3>
+            <p class="muted-text" style="margin-bottom:1rem;">Note: Full queue billing and all customers' orders are visible only to the Admin.</p>
+            <div id="custMyTokensList" class="tokens-grid"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ADMIN APP -->
+  <div id="adminApp" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="brand-box">
+        <div class="brand-logo adminLogo">SG</div>
+        <div class="brand-text">
+          <h1 class="adminHotelName">SpiceDesk Grand</h1>
+          <span>Admin Control Panel</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-admin-tab="adminTokens">
+          <span>🎫</span><span>Live Token Orders</span>
+          <span class="nav-badge" id="adminActiveBadge">0</span>
+        </button>
+        <button class="nav-item" data-admin-tab="adminMenu">
+          <span>🍛</span><span>Manage Menu</span>
+        </button>
+        <button class="nav-item" data-admin-tab="adminFacilities">
+          <span>🏨</span><span>Manage Facilities</span>
+        </button>
+        <button class="nav-item" data-admin-tab="adminHistory">
+          <span>📊</span><span>Sales &amp; Bills</span>
+        </button>
+        <button class="nav-item" data-admin-tab="adminSettings">
+          <span>⚙️</span><span>Admin Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-pill" id="adminUserLabel">Admin</div>
+        <div class="live-clock" id="liveClock">--:--:--</div>
+        <button id="adminLogoutBtn" class="btn-secondary small full-width">Lock / Logout</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="page-heading">
+          <h2 id="adminPageTitle">Live Token Orders &amp; Billing</h2>
+          <p id="adminPageSub">See every item ordered under each token, item prices, and final bill</p>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card">
+            <span class="stat-label">Active Tokens</span>
+            <strong class="stat-value amber" id="statActive">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Paid Orders</span>
+            <strong class="stat-value blue" id="statPaid">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Revenue</span>
+            <strong class="stat-value green" id="statRevenue">₹0</strong>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Admin Live Token Orders -->
+        <section id="adminTokens" class="admin-panel active">
+          <div class="panel-card">
+            <div class="panel-toolbar">
+              <div class="search-box">
+                <span>🔍</span>
+                <input type="number" id="adminTokenSearch" placeholder="Search Token # (e.g., 1)" min="1" />
+              </div>
+              <div class="filter-pills" id="adminTokenFilters">
+                <button class="chip active" data-status="All">All Active</button>
+                <button class="chip" data-status="Preparing">Preparing</button>
+                <button class="chip" data-status="Served">Served</button>
+              </div>
+            </div>
+            <div id="adminTokensGrid" class="tokens-grid"></div>
+          </div>
+        </section>
+
+        <!-- Admin Manage Menu -->
+        <section id="adminMenu" class="admin-panel">
+          <div class="split-layout">
+            <div class="panel-card">
+              <h3 class="card-title">Add / Edit Menu Item</h3>
+              <form id="adminMenuForm" class="stack-form">
+                <input type="hidden" id="editItemId" />
+                <div class="form-group">
+                  <label for="mName">Item Name</label>
+                  <input type="text" id="mName" placeholder="e.g., Chicken Dum Biryani" required />
+                </div>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="mCategory">Category</label>
+                    <select id="mCategory">
+                      <option value="Tiffins">Tiffins</option>
+                      <option value="Meals">Meals</option>
+                      <option value="Biryanis">Biryanis</option>
+                      <option value="Starters">Starters</option>
+                      <option value="Snacks">Snacks</option>
+                      <option value="Drinks">Drinks</option>
+                      <option value="Desserts">Desserts</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="mPrice">Price (₹)</label>
+                    <input type="number" id="mPrice" min="1" step="0.5" placeholder="100" required />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="mImg">Image URL (optional — auto artwork used if blank)</label>
+                  <input type="url" id="mImg" placeholder="https://..." />
+                </div>
+                <div class="form-group">
+                  <label for="mDesc">Short Description</label>
+                  <input type="text" id="mDesc" placeholder="Rich aroma, fresh spices..." />
+                </div>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="mType">Type</label>
+                    <select id="mType">
+                      <option value="Veg">Veg</option>
+                      <option value="Non-Veg">Non-Veg</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="mBadge">Badge (optional)</label>
+                    <input type="text" id="mBadge" placeholder="Bestseller / Spicy" />
+                  </div>
+                </div>
+                <div class="btn-group">
+                  <button type="submit" class="btn-primary" id="saveMenuBtn">Add Item</button>
+                  <button type="button" class="btn-secondary hidden" id="cancelMenuEditBtn">Cancel</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-toolbar">
+                <h3 class="card-title">Current Menu (<span id="adminMenuCount">0</span>)</h3>
+                <button id="restoreMenuBtn" class="btn-secondary small">Restore Defaults</button>
+              </div>
+              <div id="adminMenuTable" class="table-wrap"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Admin Manage Facilities -->
+        <section id="adminFacilities" class="admin-panel">
+          <div class="split-layout">
+            <div class="panel-card">
+              <h3 class="card-title">Add Hostel / Hotel Facility</h3>
+              <form id="facilityForm" class="stack-form">
+                <div class="form-group">
+                  <label for="facIcon">Icon / Emoji</label>
+                  <input type="text" id="facIcon" placeholder="e.g., 📶" value="✨" required />
+                </div>
+                <div class="form-group">
+                  <label for="facTitle">Facility Title</label>
+                  <input type="text" id="facTitle" placeholder="e.g., 24/7 High-Speed Wi-Fi" required />
+                </div>
+                <div class="form-group">
+                  <label for="facDesc">Description</label>
+                  <input type="text" id="facDesc" placeholder="Available on all floors & dining hall." required />
+                </div>
+                <button type="submit" class="btn-primary">Add Facility</button>
+              </form>
+            </div>
+            <div class="panel-card">
+              <h3 class="card-title">Published Facilities</h3>
+              <div id="adminFacilitiesList" class="table-wrap"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Admin Sales History -->
+        <section id="adminHistory" class="admin-panel">
+          <div class="panel-card">
+            <div class="panel-toolbar">
+              <h3 class="card-title">Paid Orders &amp; Revenue Report</h3>
+              <div class="btn-group">
+                <button id="exportCsvBtn" class="btn-secondary small">Export CSV</button>
+                <button id="clearHistoryBtn" class="btn-danger small">Clear Paid History</button>
+              </div>
+            </div>
+            <div id="adminHistoryTable" class="table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- Admin Settings -->
+        <section id="adminSettings" class="admin-panel">
+          <div class="split-layout">
+            <div class="panel-card">
+              <h3 class="card-title">Hotel Profile &amp; Billing Settings</h3>
+              <form id="settingsForm" class="stack-form">
+                <div class="form-group">
+                  <label for="setHotelName">Hotel / Hostel Name</label>
+                  <input type="text" id="setHotelName" required />
+                </div>
+                <div class="form-group">
+                  <label for="setTagline">Tagline</label>
+                  <input type="text" id="setTagline" />
+                </div>
+                <div class="form-group">
+                  <label for="setAddress">Address (on receipt)</label>
+                  <input type="text" id="setAddress" />
+                </div>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="setPhone">Contact Phone</label>
+                    <input type="text" id="setPhone" />
+                  </div>
+                  <div class="form-group">
+                    <label for="setGst">GST (%)</label>
+                    <input type="number" id="setGst" min="0" max="28" step="0.5" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="setFooter">Receipt Footer Note</label>
+                  <input type="text" id="setFooter" />
+                </div>
+                <div class="form-group checkbox-row">
+                  <input type="checkbox" id="setSound" checked />
+                  <label for="setSound">Enable beep alert for new customer tokens</label>
+                </div>
+                <button type="submit" class="btn-primary">Save Settings</button>
+              </form>
+            </div>
+
+            <div class="panel-card">
+              <h3 class="card-title">Security &amp; Queue Controls</h3>
+              <p class="muted-text" style="margin-bottom:0.8rem;">Passwords are hashed client-side using SHA-256 (Web Crypto API). Only authenticated admins can access orders, bills, menu editing, and settings.</p>
+              <div class="settings-actions">
+                <button id="resetTokenBtn" class="btn-secondary full-width">Reset Next Token Counter to #1</button>
+                <button id="backupBtn" class="btn-secondary full-width">Download JSON Backup</button>
+                <button id="factoryResetBtn" class="btn-danger full-width">Factory Reset Data (Keeps Admin Account)</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Payment Modal -->
+  <div id="paymentModal" class="modal hidden">
+    <div class="modal-card">
+      <h3>Collect Bill — <span id="payTokenTitle">Token #1</span></h3>
+      <p class="pay-amount" id="payAmountDisplay">₹0.00</p>
+      <p class="muted-text">Select payment method:</p>
+      <div class="pay-modes">
+        <button class="pay-btn" data-mode="UPI">📱 UPI</button>
+        <button class="pay-btn" data-mode="Cash">💵 Cash</button>
+        <button class="pay-btn" data-mode="Card">💳 Card</button>
+      </div>
+      <button id="cancelPaymentBtn" class="btn-secondary full-width">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Receipt Modal -->
+  <div id="receiptModal" class="modal hidden">
+    <div class="modal-card receipt-card">
+      <div id="receiptBody"></div>
+      <div class="btn-group no-print">
+        <button id="printReceiptBtn" class="btn-primary">Print Bill</button>
+        <button id="closeReceiptBtn" class="btn-secondary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
